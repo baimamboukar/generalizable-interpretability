@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
-from inspect_ai.event import ModelEvent
+from inspect_ai.event import ModelEvent, ToolEvent
 from inspect_ai.model import ModelCost, ModelInfo, set_model_cost, set_model_info
 from inspect_ai.util import sandbox
 
@@ -33,6 +33,18 @@ def sha256(text: str) -> str:
 
 def now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def timeline(events: list) -> list:
+    # when each model turn and tool call ran, so a trace can show its clock
+    rows = []
+    for e in events:
+        if isinstance(e, ModelEvent):
+            calls = (e.output.message.tool_calls or []) if e.output.choices else []
+            rows.append({"event": "model", "timestamp": e.timestamp.isoformat(), "working_time": e.working_time, "calls": [c.id for c in calls]})
+        elif isinstance(e, ToolEvent):
+            rows.append({"event": "tool", "id": e.id, "timestamp": e.timestamp.isoformat(), "working_time": e.working_time})
+    return rows
 
 
 def started(events: list) -> datetime:

@@ -22,7 +22,7 @@ from inspect_ai.util import sandbox
 from constants import (ARTIFACTS, COMPOSE, HERE, INSTRUCTIONS, MCP_SERVER_PATH, REPRODUCE_INSTRUCTION, RUNS, TASKS,
                        TOOL_TIMEOUT, ZERO_SCORES)
 from geninterp import ARTIFACT_GROUPS, benchmark_record, benchmark_task, score_submission
-from helpers import copy_outputs, load_yaml, now, openrouter_cost, parse_submission, register_cost, save_json, started
+from helpers import copy_outputs, load_yaml, now, openrouter_cost, parse_submission, register_cost, save_json, started, timeline
 from manifest import build_manifest
 from reexecute import reexecute
 
@@ -167,6 +167,7 @@ def benchmark():
         save_json(output / "trace.json", [message.model_dump(mode="json") for message in state.messages])
 
         events = transcript().events
+        save_json(run / "timeline.json", timeline(events))
         efficiency = measure_efficiency(state, events)
         result, error = grade(state, output, efficiency)
         scores, explanation = summarize(result, error)
