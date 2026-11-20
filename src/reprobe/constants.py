@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT))  # so geninterp.py imports from here
 TASKS = HERE / "tasks"
 ARTIFACTS = ROOT / "artifacts" / "reprobe"
 RUNS = ARTIFACTS / "runs"
-HF_BUCKET = "hf://buckets/baimamboukar/generalizable-interpretability"
+HF_BUCKET = "hf://buckets/JinesisAutoInterp/generalizable-interpretability"
 
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 
