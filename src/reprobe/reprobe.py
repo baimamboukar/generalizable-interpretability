@@ -3,6 +3,9 @@
     uv run --extra reprobe inspect eval src/reprobe/reprobe.py -T study=lookback-lens -T arm=raw -T model=grok-4.5
 
 Add --epochs 3 to repeat a run three times. INSPECT_EVAL_MAX_SANDBOXES=1 in .env runs the repeats one after another.
+A person runs the same task as the human baseline, in the same sandbox, and logs in with the printed docker exec command:
+
+    uv run --extra reprobe inspect eval src/reprobe/reprobe.py -T study=lookback-lens -T arm=human --model none --display plain
 """
 
 import json
@@ -10,7 +13,7 @@ import time
 from pathlib import Path
 
 from inspect_ai import Task, task
-from inspect_ai.agent import react
+from inspect_ai.agent import human_cli, react
 from inspect_ai.dataset import Sample
 from inspect_ai.event import ModelEvent
 from inspect_ai.log import transcript
@@ -19,10 +22,11 @@ from inspect_ai.scorer import Score, mean, scorer
 from inspect_ai.tool import bash, mcp_server_sandbox, text_editor, tool
 from inspect_ai.util import sandbox
 
-from constants import (ARTIFACTS, COMPOSE, HERE, INSTRUCTIONS, MCP_SERVER_PATH, REPRODUCE_INSTRUCTION, RUNS, TASKS,
-                       TOOL_TIMEOUT, ZERO_SCORES)
+from constants import (ARTIFACTS, COMPOSE, HERE, HUMAN_INSTRUCTION, INSTRUCTIONS, MCP_SERVER_PATH, REPRODUCE_INSTRUCTION,
+                       RUNS, TASKS, TOOL_TIMEOUT, ZERO_SCORES)
 from geninterp import ARTIFACT_GROUPS, benchmark_record, benchmark_task, score_submission
 from helpers import copy_outputs, load_yaml, now, openrouter_cost, parse_submission, register_cost, save_json, started, timeline
+from integrity import check_integrity
 from manifest import build_manifest
 from reexecute import reexecute
 
@@ -53,8 +57,9 @@ def prompt(study: str, arm: str) -> str:
     task_text = (TASKS / study / "TASK.md").read_text()
     template = json.dumps(submission_template(STUDIES[study]["task_id"]), indent=2)
     instructions = INSTRUCTIONS.format(submission=template)
-    reproduce = REPRODUCE_INSTRUCTION if arm == "raw" else ""
-    return f"{task_text}\n{instructions}{reproduce}"
+    reproduce = REPRODUCE_INSTRUCTION if arm != "mcp" else ""
+    human = HUMAN_INSTRUCTION if arm == "human" else ""
+    return f"{task_text}\n{instructions}{reproduce}{human}"
 
 
 def configured_model(name: str):
@@ -141,15 +146,27 @@ def summarize(result: dict | None, error: str) -> tuple[dict, str]:
     return scores, explanation
 
 
+def submitted_values(result: dict) -> dict:
+    return {d["id"]: d["actual"] for d in result["scientific"]["details"] if isinstance(d["actual"], (int, float))}
+
+
 def check_reexecution(output: Path, run: Path, config: dict, result: dict | None) -> dict:
-    if config["arm"] != "raw":
+    if config["arm"] == "mcp":
         return {"status": "not applicable: the study's tool computed the results"}
     if not result:
         return {"status": "no valid submission"}
+    return reexecute(output, run, config, submitted_values(result))
 
-    details = result["scientific"]["details"]
-    submitted = {d["id"]: d["actual"] for d in details if isinstance(d["actual"], (int, float))}
-    return reexecute(output, run, config, submitted)
+
+def save_human_session(state, run: Path) -> dict:
+    # a human run keeps every recorded terminal session and the clock time spent working, pauses excluded
+    logs = state.store.get("HumanAgentState:logs", {})
+    (run / "sessions").mkdir(exist_ok=True)
+    for name, text in logs.items():
+        (run / "sessions" / Path(name).name).write_text(text)
+    human = {"working_seconds": round(state.store.get("HumanAgentState:accumulated_time", 0.0), 1), "sessions": len(logs)}
+    save_json(run / "human.json", human)
+    return human
 
 
 def new_run_folder(state) -> Path:
@@ -164,7 +181,8 @@ def benchmark():
     async def score(state, target):
         run = new_run_folder(state)
         output = await copy_outputs(run)
-        save_json(output / "trace.json", [message.model_dump(mode="json") for message in state.messages])
+        trace = [message.model_dump(mode="json") for message in state.messages]
+        save_json(output / "trace.json", trace)
 
         events = transcript().events
         save_json(run / "timeline.json", timeline(events))
@@ -173,11 +191,21 @@ def benchmark():
         scores, explanation = summarize(result, error)
         reexecution = check_reexecution(output, run, state.metadata, result)
 
+        # a value the run did not produce itself, such as one copied from the paper, makes the whole run score zero
+        integrity = check_integrity(trace, submitted_values(result)) if result else {"status": "no valid submission"}
+        if state.metadata["arm"] == "human":
+            # a terminal recording mixes typed text and printed output, so a human run is reviewed from its sessions
+            integrity = {"status": "not applicable: human run, see its recorded sessions", "human": save_human_session(state, run)}
+        save_json(run / "integrity.json", integrity)
+        if integrity["status"] == "flagged":
+            scores = ZERO_SCORES
+
         if result:
             save_json(run / "score.json", result)
         save_json(run / "manifest.json", await build_manifest(state, events, efficiency, scores, reexecution))
 
-        return Score(value=scores, explanation=f"{explanation}; re-execution {reexecution['status']}; saved to {run}", metadata=result)
+        notes = f"re-execution {reexecution['status']}; integrity {integrity['status']}"
+        return Score(value=scores, explanation=f"{explanation}; {notes}; saved to {run}", metadata=result)
     return score
 
 
@@ -190,7 +218,7 @@ def run_config(study: str, arm: str, model: str | None, budget: float | None) ->
         "task_id": settings["task_id"],
         "model": model,
         "model_settings": MODELS.get(model),
-        "budget": budget or settings["budget"][arm],
+        "budget": budget or settings["budget"].get(arm),
         "time_limit": settings["time_limit"],
         "memory": settings["memory"],
         "seed": settings["seed"],
@@ -201,13 +229,13 @@ def run_config(study: str, arm: str, model: str | None, budget: float | None) ->
 
 @task
 def reprobe(study: str = "lookback-lens", arm: str = "raw", model: str | None = None, budget: float | None = None):
-    assert arm in COMPOSE, "arm must be raw or mcp"
+    assert arm in COMPOSE, "arm must be raw, mcp or human"
     assert model is None or model in MODELS, f"model must be one of {', '.join(MODELS)}"
     config = run_config(study, arm, model, budget)
 
     return Task(
         dataset=[Sample(id=f"{study}-{arm}", input=prompt(study, arm), metadata=config)],
-        solver=react(tools=arm_tools(arm)),
+        solver=human_cli() if arm == "human" else react(tools=arm_tools(arm)),
         scorer=benchmark(),
         sandbox=("docker", str(HERE / COMPOSE[arm])),
         time_limit=config["time_limit"],
