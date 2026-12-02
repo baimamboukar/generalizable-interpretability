@@ -101,6 +101,7 @@
       "public": {
         "paper": "https://arxiv.org/abs/2410.14516",
         "repository": "https://github.com/apple/ml-internal-llms-instruction-following",
+        "commit": "7ed7558ecda069ebaa70ea1f39565c07a11ed43f",
         "target": "Reproduce the 12 unique Phi-3 probe cells from Tables 1 and 2 using the released activations and labels.",
         "inputs": [
           "number-blinded paper",

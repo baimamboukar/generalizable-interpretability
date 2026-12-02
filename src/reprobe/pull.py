@@ -3,6 +3,7 @@
     uv run --extra reprobe python src/reprobe/pull.py lookback-lens
 """
 
+import shutil
 import subprocess
 import sys
 
@@ -23,10 +24,12 @@ def main(study: str) -> None:
 
     if not repository.exists():
         subprocess.run(["git", "clone", "--quiet", public["repository"], str(repository)], check=True)
-    subprocess.run(["git", "-C", str(repository), "checkout", "--quiet", public["commit"]], check=True)
+        subprocess.run(["git", "-C", str(repository), "checkout", "--quiet", public["commit"]], check=True)
+    # later commits can hold results, so the agent gets the pinned files without the git history
+    shutil.rmtree(repository / ".git", ignore_errors=True)
 
     subprocess.run(["shasum", "-a", "256", "--check", "--quiet", str(checksums)], cwd=folder, check=True)
-    print(f"{study}: inputs verified, repository at {public['commit'][:10]}, in {folder}")
+    print(f"{study}: inputs verified, repository pinned at {public['commit'][:10]}, in {folder}")
 
 
 if __name__ == "__main__":

@@ -9,3 +9,28 @@ lookback-lens:
   budget:
     raw: 5.0
     mcp: 1.0
+
+# No MCP server yet for the studies below, so they run on the raw and human arms only.
+internal-instruction-following:
+  task_id: internal-instruction-following-phi3
+  memory: 4g
+  time_limit: 3600
+  seed: 42
+  budget:
+    raw: 5.0
+
+political-perspective:
+  task_id: political-perspective-qwen3-generalization
+  memory: 4g
+  time_limit: 3600
+  seed: 42
+  budget:
+    raw: 5.0
+
+llms-know:
+  task_id: llms-know-response-regime-generalization
+  memory: 6g
+  time_limit: 7200
+  seed: 42
+  budget:
+    raw: 5.0

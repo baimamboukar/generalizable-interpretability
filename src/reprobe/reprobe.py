@@ -209,7 +209,7 @@ def run_config(study: str, arm: str, model: str | None, budget: float | None) ->
         "memory": settings["memory"],
         "seed": settings["seed"],
         "task_dir": str(ARTIFACTS / study),
-        "mcp_server": str(HERE / settings["mcp_server"]),
+        "mcp_server": str(HERE / settings["mcp_server"]) if "mcp_server" in settings else "",
     }
 
 
@@ -218,6 +218,7 @@ def reprobe(study: str = "lookback-lens", arm: str = "raw", model: str | None = 
     assert arm in COMPOSE, "arm must be raw, mcp or human"
     assert model is None or model in MODELS, f"model must be one of {', '.join(MODELS)}"
     config = run_config(study, arm, model, budget)
+    assert arm != "mcp" or config["mcp_server"], f"{study} has no MCP server yet"
 
     return Task(
         dataset=[Sample(id=f"{study}-{arm}", input=prompt(study, arm), metadata=config)],
