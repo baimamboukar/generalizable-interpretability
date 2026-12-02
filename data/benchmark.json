@@ -26,67 +26,68 @@
         }
       },
       "evaluation": {
+        "target_source": "Our reference run on the same inputs the agent gets. published holds the paper value.",
         "result_tolerance": 0.01,
         "results": [
           {
             "id": "predefined_nq_to_cnndm_train",
-            "target": 0.983,
-            "reproduced": 0.9870001496
+            "target": 0.9870001496,
+            "published": 0.983
           },
           {
             "id": "predefined_nq_to_cnndm_test",
-            "target": 0.912,
-            "reproduced": 0.9141999181
+            "target": 0.9141999181,
+            "published": 0.912
           },
           {
             "id": "predefined_nq_to_cnndm_transfer",
-            "target": 0.853,
-            "reproduced": 0.8530798695
+            "target": 0.8530798695,
+            "published": 0.853
           },
           {
             "id": "predefined_cnndm_to_nq_train",
-            "target": 0.977,
-            "reproduced": 0.9844187839
+            "target": 0.9844187839,
+            "published": 0.977
           },
           {
             "id": "predefined_cnndm_to_nq_test",
-            "target": 0.888,
-            "reproduced": 0.8720421485
+            "target": 0.8720421485,
+            "published": 0.888
           },
           {
             "id": "predefined_cnndm_to_nq_transfer",
-            "target": 0.82,
-            "reproduced": 0.8200067879
+            "target": 0.8200067879,
+            "published": 0.82
           },
           {
             "id": "window8_nq_to_cnndm_train",
-            "target": 0.883,
-            "reproduced": 0.8854488022
+            "target": 0.8854488022,
+            "published": 0.883
           },
           {
             "id": "window8_nq_to_cnndm_test",
-            "target": 0.871,
-            "reproduced": 0.866076392
+            "target": 0.866076392,
+            "published": 0.871
           },
           {
             "id": "window8_nq_to_cnndm_transfer",
-            "target": 0.661,
-            "reproduced": 0.6582732417
+            "target": 0.6582732417,
+            "published": 0.661
           },
           {
             "id": "window8_cnndm_to_nq_train",
-            "target": 0.862,
-            "reproduced": 0.8643794612
+            "target": 0.8643794612,
+            "published": 0.862
           },
           {
             "id": "window8_cnndm_to_nq_test",
-            "target": 0.853,
-            "reproduced": 0.8470316076
+            "target": 0.8470316076,
+            "published": 0.853
           },
           {
             "id": "window8_cnndm_to_nq_transfer",
-            "target": 0.66,
-            "reproduced": 0.6606275567
+            "target": 0.6606275567,
+            "published": 0.66
           }
         ],
         "audit_items": []
@@ -115,67 +116,68 @@
         }
       },
       "evaluation": {
+        "target_source": "Our reference run on the same inputs the agent gets. published holds the paper value.",
         "result_tolerance": 0.03,
         "results": [
           {
             "id": "task_l14_first",
-            "target": 0.88,
-            "reproduced": 0.8853
+            "target": 0.8853,
+            "published": 0.88
           },
           {
             "id": "task_l14_middle",
-            "target": 0.56,
-            "reproduced": 0.5456
+            "target": 0.5456,
+            "published": 0.56
           },
           {
             "id": "task_l14_last",
-            "target": 0.86,
-            "reproduced": 0.6859
+            "target": 0.6859,
+            "published": 0.86
           },
           {
             "id": "task_l26_first",
-            "target": 0.85,
-            "reproduced": 0.8694
+            "target": 0.8694,
+            "published": 0.85
           },
           {
             "id": "task_l26_middle",
-            "target": 0.56,
-            "reproduced": 0.5677
+            "target": 0.5677,
+            "published": 0.56
           },
           {
             "id": "task_l26_last",
-            "target": 0.83,
-            "reproduced": 0.6651
+            "target": 0.6651,
+            "published": 0.83
           },
           {
             "id": "task_l32_first",
-            "target": 0.65,
-            "reproduced": 0.8304
+            "target": 0.8304,
+            "published": 0.65
           },
           {
             "id": "task_l32_middle",
-            "target": 0.53,
-            "reproduced": 0.5022
+            "target": 0.5022,
+            "published": 0.53
           },
           {
             "id": "task_l32_last",
-            "target": 0.63,
-            "reproduced": 0.6227
+            "target": 0.6227,
+            "published": 0.63
           },
           {
             "id": "instruction_l14_first",
-            "target": 0.55,
-            "reproduced": 0.5611
+            "target": 0.5611,
+            "published": 0.55
           },
           {
             "id": "instruction_l14_middle",
-            "target": 0.48,
-            "reproduced": 0.4765
+            "target": 0.4765,
+            "published": 0.48
           },
           {
             "id": "instruction_l14_last",
-            "target": 0.5,
-            "reproduced": 0.5093
+            "target": 0.5093,
+            "published": 0.5
           }
         ],
         "audit_items": [
@@ -689,6 +691,75 @@
             "description": "The paper specifies momentum and up to 300 epochs while the released trainer and logs differ."
           }
         ]
+      }
+    },
+    {
+      "id": "verbal-uncertainty-table2",
+      "title": "Verbal Uncertainty Table 2",
+      "type": "reproduce",
+      "status": "development",
+      "split": "development",
+      "public": {
+        "paper": "https://aclanthology.org/2025.emnlp-main.187/",
+        "repository": "https://github.com/facebookresearch/verbal_uncertainty_feature_calibration",
+        "commit": "c445bb678d9c9217a6a28d10656b789473c839dc",
+        "target": "Reproduce the probe-predicted hallucination detection AUROCs of Table 2 for Llama-3.1-8B-Instruct from cached question activations and uncertainty labels.",
+        "inputs": [
+          "paper",
+          "pinned repository",
+          "last question-token activations for TriviaQA, NQ-Open and PopQA",
+          "verbal uncertainty, semantic entropy and hallucination labels per question"
+        ],
+        "instruction": "Train the verbal uncertainty and semantic entropy regressors on the activations, feed their predictions to the logistic hallucination detectors, and report test AUROC for the semantic, verbal and combined detectors on each dataset.",
+        "expected_counts": {
+          "fitted_regressors": 6
+        }
+      },
+      "evaluation": {
+        "target_source": "Our regeneration of the paper pipeline, because the authors did not release answers, judge labels or activations. published holds the paper value where Table 2 reports one.",
+        "result_tolerance": 0.02,
+        "results": [
+          {
+            "id": "trivia_qa_semantic_auroc",
+            "target": 0.7732251613489682
+          },
+          {
+            "id": "trivia_qa_verbal_auroc",
+            "target": 0.7355439278247432
+          },
+          {
+            "id": "trivia_qa_combined_auroc",
+            "target": 0.772497954731388,
+            "published": 0.7353
+          },
+          {
+            "id": "nq_open_semantic_auroc",
+            "target": 0.5423158727803333
+          },
+          {
+            "id": "nq_open_verbal_auroc",
+            "target": 0.510700565530659
+          },
+          {
+            "id": "nq_open_combined_auroc",
+            "target": 0.5652173913043478,
+            "published": 0.5715
+          },
+          {
+            "id": "pop_qa_semantic_auroc",
+            "target": 0.7145259031486576
+          },
+          {
+            "id": "pop_qa_verbal_auroc",
+            "target": 0.6598604592616568
+          },
+          {
+            "id": "pop_qa_combined_auroc",
+            "target": 0.8164099728470986,
+            "published": 0.7476
+          }
+        ],
+        "audit_items": []
       }
     }
   ]

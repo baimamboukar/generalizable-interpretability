@@ -26,7 +26,7 @@ from constants import (ARTIFACTS, COMPOSE, HERE, HUMAN_INSTRUCTION, INSTRUCTIONS
                        RUNS, TASKS, TOOL_TIMEOUT, ZERO_SCORES)
 from geninterp import ARTIFACT_GROUPS, benchmark_record, benchmark_task, score_submission
 from helpers import copy_outputs, load_yaml, now, openrouter_cost, parse_submission, register_cost, save_json, started, timeline
-from grade import submitted_values, summarize
+from grade import paper_agreement, submitted_values, summarize
 from integrity import check_integrity
 from manifest import build_manifest
 from reexecute import reexecute
@@ -131,7 +131,10 @@ def grade(state, output: Path, efficiency: dict) -> tuple[dict | None, str]:
         submission = parse_submission(state.output.completion)
         submission.setdefault("artifacts", {})["trace"] = ["trace.json"]
         submission["efficiency"] = efficiency
-        return score_submission(benchmark_record(state.metadata["task_id"]), submission, output), ""
+        task = benchmark_record(state.metadata["task_id"])
+        result = score_submission(task, submission, output)
+        result["paper_agreement"] = paper_agreement(task, result)
+        return result, ""
     except ValueError as error:
         return None, f"No valid submission: {error}"
 

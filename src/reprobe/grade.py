@@ -1,4 +1,4 @@
-"""Grade one finished run against the paper's published values, then check where each value came from.
+"""Grade one finished run against our reference values, report agreement with the paper, then check where each value came from.
 
 It needs no Inspect, so any harness can call it after the agent stops. A flagged run scores zero.
 
@@ -32,9 +32,20 @@ def summarize(result: dict | None, error: str) -> tuple[dict, str]:
     return scores, explanation
 
 
+def paper_agreement(task: dict, result: dict) -> dict:
+    # reported, not graded: how many values also land within tolerance of the paper's printed number
+    published = {r["id"]: r["published"] for r in task["evaluation"]["results"] if "published" in r}
+    actual = submitted_values(result)
+    tolerance = task["evaluation"]["result_tolerance"]
+    matched = sum(abs(actual[i] - value) <= tolerance for i, value in published.items() if i in actual)
+    return {"matched": matched, "total": len(published)}
+
+
 def grade_submission(task_id: str, submission: dict, root: Path, trace: list | None) -> dict:
     try:
-        result = score_submission(benchmark_record(task_id), submission, root)
+        task = benchmark_record(task_id)
+        result = score_submission(task, submission, root)
+        result["paper_agreement"] = paper_agreement(task, result)
     except ValueError as error:
         return {"scores": ZERO_SCORES, "explanation": f"No valid submission: {error}", "integrity": {"status": "no valid submission"}}
 

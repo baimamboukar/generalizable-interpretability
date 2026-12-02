@@ -34,3 +34,11 @@ llms-know:
   seed: 42
   budget:
     raw: 5.0
+
+verbal-uncertainty:
+  task_id: verbal-uncertainty-table2
+  memory: 6g
+  time_limit: 7200
+  seed: 42
+  budget:
+    raw: 5.0

@@ -19,3 +19,10 @@ def test_value_no_output_showed_scores_zero():
 def test_wrong_task_is_not_a_valid_submission():
     graded = grade_submission(TASK, {"task_id": "other"}, Path("."), trace=None)
     assert graded["integrity"]["status"] == "no valid submission"
+
+
+def test_paper_values_count_toward_paper_agreement():
+    results = benchmark_record(TASK)["evaluation"]["results"]
+    published = {"task_id": TASK, "results": {r["id"]: r["published"] for r in results}}
+    graded = grade_submission(TASK, published, Path("."), trace=None)
+    assert graded["result"]["paper_agreement"] == {"matched": len(results), "total": len(results)}
