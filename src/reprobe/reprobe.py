@@ -26,6 +26,7 @@ from constants import (ARTIFACTS, COMPOSE, HERE, HUMAN_INSTRUCTION, INSTRUCTIONS
                        RUNS, TASKS, TOOL_TIMEOUT, ZERO_SCORES)
 from geninterp import ARTIFACT_GROUPS, benchmark_record, benchmark_task, score_submission
 from helpers import copy_outputs, load_yaml, now, openrouter_cost, parse_submission, register_cost, save_json, started, timeline
+from grade import submitted_values, summarize
 from integrity import check_integrity
 from manifest import build_manifest
 from reexecute import reexecute
@@ -133,21 +134,6 @@ def grade(state, output: Path, efficiency: dict) -> tuple[dict | None, str]:
         return score_submission(benchmark_record(state.metadata["task_id"]), submission, output), ""
     except ValueError as error:
         return None, f"No valid submission: {error}"
-
-
-def summarize(result: dict | None, error: str) -> tuple[dict, str]:
-    if not result:
-        return ZERO_SCORES, error
-
-    scientific, evidence = result["scientific"], result["evidence"]
-    scores = {"scientific": scientific["score"], "evidence": evidence["score"], "task_pass": int(result["task_pass"])}
-    explanation = (f"{scientific['matched']} of {scientific['total']} values within tolerance, "
-                   f"{evidence['present']} of {evidence['required']} artifact groups")
-    return scores, explanation
-
-
-def submitted_values(result: dict) -> dict:
-    return {d["id"]: d["actual"] for d in result["scientific"]["details"] if isinstance(d["actual"], (int, float))}
 
 
 def check_reexecution(output: Path, run: Path, config: dict, result: dict | None) -> dict:
