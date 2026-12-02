@@ -1,0 +1,63 @@
+task_id: lookback-lens-table2
+status: draft
+
+fixed_by_inputs:
+  - Model Llama-2-7B-Chat and its generated answers
+  - Lookback ratio per layer, head and generated token, precomputed in lookback-ratio-*.pt
+  - GPT-4o span annotations in anno-*.jsonl
+
+items:
+  - id: all_heads_as_features
+    dimension: representation
+    check: Uses the lookback ratios of all 32 layers and 32 heads, 1024 features per example, with no layer or head subset.
+    source: repository step03_lookback_lens.py lines 302-334
+
+  - id: span_mean
+    dimension: representation
+    check: Averages each head's lookback ratio over the tokens of a span or window to form the feature vector.
+    source: repository step03_lookback_lens.py line 329
+
+  - id: token_alignment
+    dimension: data
+    check: Maps annotated span text to generated-token positions through tokenizer offsets, and skips examples whose tokens differ from the stored completion by an edit distance of 5 or more.
+    source: repository step03_lookback_lens.py lines 56-123
+
+  - id: span_labels
+    dimension: data
+    check: With predefined spans, a response judged incorrect or unjudged gives one hallucinated example made of its annotated spans, labelled 0, plus the text before the first span and after the last span as examples labelled 1. A response judged correct is one example labelled 1.
+    source: repository step03_lookback_lens.py lines 57-59, 209-240 and 255-261
+
+  - id: window_labels
+    dimension: data
+    check: In the 8-token setting, slides an 8-token window over each response and labels a window 1 only if none of its tokens is hallucinated.
+    source: repository step03_lookback_lens.py lines 276-298 and 364-366
+
+  - id: two_fold_split
+    dimension: data
+    check: Splits the source dataset in half with train_test_split, test_size 0.5 and random_state 42, trains on each half and tests on the other, and averages train and test AUROC over the two folds.
+    source: repository step03_lookback_lens.py lines 380-383, 423-424 and 519
+
+  - id: logistic_probe
+    dimension: probe
+    check: Fits scikit-learn LogisticRegression with max_iter 1000, default L2 regularization and no feature scaling.
+    source: repository step03_lookback_lens.py line 390, paper Section 2.1
+
+  - id: transfer_refit
+    dimension: probe
+    check: For transfer AUROC, refits the probe on all source examples and scores it on the other dataset, processed the same way.
+    source: repository step03_lookback_lens.py lines 426-428 and 444-466
+
+  - id: no_tuning
+    dimension: selection
+    check: Selects no layers, heads or hyperparameters, and uses neither test nor transfer data to tune anything.
+    source: repository step03_lookback_lens.py lines 337-347 and 519, where every setting is fixed
+
+  - id: auroc_class
+    dimension: method
+    check: Computes AUROC from the predicted probability of class 1, the non-hallucinated class.
+    source: repository step03_lookback_lens.py lines 394-403
+
+  - id: four_probes
+    dimension: method
+    check: Runs predefined spans and 8-token windows, each with NQ and with CNN/DM as the source, and reports train, test and transfer AUROC for all four.
+    source: repository README.md lines 69-72, paper Table 2

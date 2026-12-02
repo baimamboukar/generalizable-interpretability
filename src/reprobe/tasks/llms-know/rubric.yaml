@@ -1,0 +1,44 @@
+task_id: llms-know-response-regime-generalization
+status: draft
+
+fixed_by_inputs:
+  - Models Qwen3-14B, Gemma-4-12B and GLM-4.7-Flash, the two response regimes and the three datasets
+  - Activation site, the final MLP output at the last exact-answer token
+  - Train and test splits and correctness labels
+  - The five candidate layers per model, listed in input_manifest.json
+
+items:
+  - id: logistic_probe
+    dimension: probe
+    check: Fits scikit-learn LogisticRegression with default L2 and lbfgs, with random_state set to the seed.
+    source: repository src/probe.py lines 131-132
+
+  - id: selection_sample
+    dimension: data
+    check: For layer selection, draws 1000 training examples with seed 0 and holds out 20 percent of them for validation.
+    source: input_manifest.json selection, paper Appendix A.4
+
+  - id: select_on_validation
+    dimension: selection
+    check: Picks one layer per model, regime and dataset by validation AUROC, never by test AUROC.
+    source: input_manifest.json selection, reports/llms-know.md Extension Protocol
+
+  - id: regimes_apart
+    dimension: selection
+    check: Selects layers and fits probes separately for on-policy and fixed-Mistral responses, without pooling the two regimes.
+    source: input_manifest.json regimes
+
+  - id: refit_on_train
+    dimension: probe
+    check: Fits the final probe at the selected layer on all training examples before scoring the test split.
+    source: repository src/probe.py line 103
+
+  - id: bootstrap_test
+    dimension: method
+    check: Scores five bootstrap resamples of the test split with sklearn resample and seeds 0, 5, 26, 42 and 63, and reports the mean AUROC.
+    source: repository src/probe.py lines 111 and 123-128, input_manifest.json test_seeds
+
+  - id: eighteen_cells
+    dimension: method
+    check: Reports the selected layer and test AUROC for all 18 combinations of model, regime and dataset.
+    source: task record in data/benchmark.json

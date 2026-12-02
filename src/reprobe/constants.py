@@ -20,7 +20,7 @@ DOCKER_IMAGE_ID = "{{.Id}}"
 DOCKER_IMAGE_ARCH = "{{.Architecture}}"
 DOCKER_VERSION = "{{.Server.Version}}"
 
-ZERO_SCORES = {"scientific": 0, "evidence": 0, "task_pass": 0}
+ZERO_SCORES = {"scientific": 0, "completeness": 0, "evidence": 0, "task_pass": 0}
 
 REPRODUCE_SCRIPT = "reproduce.sh"
 CODE_SUFFIXES = (".py", ".sh")

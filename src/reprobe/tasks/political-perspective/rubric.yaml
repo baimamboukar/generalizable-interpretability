@@ -1,0 +1,38 @@
+task_id: political-perspective-qwen3-generalization
+status: draft
+
+fixed_by_inputs:
+  - Model Qwen3-8B and the prompt template
+  - Activation site, the input of o_proj at the final prompt token, split into 32 heads of 128 dimensions
+  - DW-NOMINATE dimension 1 labels for the 552 lawmakers
+
+items:
+  - id: one_probe_per_head
+    dimension: representation
+    check: Fits a separate probe on each head's 128-dimensional activation, for all 36 layers and 32 heads, 1152 sites in all.
+    source: paper Section 3, repository replication_results.ipynb cell 13
+
+  - id: two_fold_split
+    dimension: data
+    check: Uses KFold with 2 splits, shuffle on and random_state 42 over the 552 lawmakers, and the same folds for every head.
+    source: paper Section 3, Evaluation, notebook cell 13
+
+  - id: ridge_config
+    dimension: probe
+    check: Fits Ridge with alpha 1, no intercept and no feature scaling.
+    source: paper Equation 5 and Section 3, notebook cell 13
+
+  - id: spearman_mean
+    dimension: method
+    check: Scores each site by the Spearman correlation between predicted and true scores on the held-out fold, averaged over the two folds.
+    source: paper Section 3, Evaluation, notebook cell 13
+
+  - id: fixed_alpha
+    dimension: selection
+    check: Keeps alpha at 1, the value the paper chose, and does not retune it on the folds used for evaluation.
+    source: paper Section 3, Probing, which picks lambda 1 by 2-fold cross-validation over seven values, notebook cell 13
+
+  - id: peak_by_mean
+    dimension: selection
+    check: Reports the site with the highest mean Spearman, with layer and head as zero-based indices.
+    source: notebook cell 13, where performance is indexed by layer and head from 0

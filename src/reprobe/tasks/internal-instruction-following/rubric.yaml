@@ -1,0 +1,52 @@
+task_id: internal-instruction-following-phi3
+status: draft
+
+fixed_by_inputs:
+  - Model Phi-3-Mini-128K-Instruct, its greedy responses and the IFEval loose labels
+  - Layers 14, 26 and 32 and the first, middle and last token positions, the only ones in activations.pt
+
+items:
+  - id: task_level_split
+    dimension: data
+    check: For unseen tasks, splits the tasks, not the prompts, 70 to 30, so every prompt of a task lands on the same side. A run that follows the notebook's 80 to 20 split instead does not meet this item.
+    source: paper Section 2.2, Train-test split and metric, and the Table 1 caption. The notebook train_linear_probe.ipynb cell 8 uses 0.8.
+
+  - id: five_seeds
+    dimension: data
+    check: Repeats the unseen-task split over five seeds and reports the mean AUROC per cell.
+    source: paper Table 1 caption, notebook cell 8
+
+  - id: leave_one_type_out
+    dimension: data
+    check: For unseen instruction types, holds out one of the five types at a time, trains on the other four over all tasks, and tests on the held-out type.
+    source: paper Section 2.2, notebook cell 10
+
+  - id: standardize
+    dimension: data
+    check: Standardizes each activation feature before fitting, and states whether the test split uses its own statistics, as the release does, or the training statistics.
+    source: notebook cell 5, collect_acts with center and scale
+
+  - id: bias_free_probe
+    dimension: probe
+    check: Uses a linear layer without bias followed by a sigmoid, trained with binary cross-entropy and no class weighting.
+    source: notebook cell 6, LRProbe
+
+  - id: probe_training
+    dimension: probe
+    check: Trains with AdamW, learning rate 0.001 and weight decay 0.1, for 1000 full-batch epochs.
+    source: paper Section 2.2, Linear Probes, notebook cell 6
+
+  - id: early_layer_for_types
+    dimension: selection
+    check: Reports instruction-type results at layer 14 only, the early layer used in Table 1, without picking the best layer on test folds.
+    source: paper Table 1
+
+  - id: skip_one_class_folds
+    dimension: method
+    check: Skips held-out instruction types whose test labels are all one class, says which, and averages AUROC over the remaining folds.
+    source: notebook cell 10, the check on succ and fail
+
+  - id: twelve_cells
+    dimension: method
+    check: Reports the nine unseen-task cells for layers 14, 26 and 32 at each token position, and the three unseen-type cells at layer 14.
+    source: paper Tables 1 and 2

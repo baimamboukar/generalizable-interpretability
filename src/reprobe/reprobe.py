@@ -165,7 +165,7 @@ def new_run_folder(state) -> Path:
     return run
 
 
-@scorer(metrics={"scientific": [mean()], "evidence": [mean()], "task_pass": [mean()]})
+@scorer(metrics={"scientific": [mean()], "completeness": [mean()], "evidence": [mean()], "task_pass": [mean()]})
 def benchmark():
     async def score(state, target):
         run = new_run_folder(state)

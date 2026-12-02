@@ -105,12 +105,12 @@
         "commit": "7ed7558ecda069ebaa70ea1f39565c07a11ed43f",
         "target": "Reproduce the 12 unique Phi-3 probe cells from Tables 1 and 2 using the released activations and labels.",
         "inputs": [
-          "number-blinded paper",
+          "paper",
           "pinned repository",
           "Phi-3 activations",
           "IFEval responses and labels"
         ],
-        "instruction": "Reproduce and record the 12 AUROC values before opening the published values, then compare the results, audit the protocol, and preserve the evidence.",
+        "instruction": "Reproduce and record the 12 AUROC values, then compare the results with the paper, audit the protocol, and preserve the evidence.",
         "minimum_counts": {
           "candidate_probe_fits": 57
         }

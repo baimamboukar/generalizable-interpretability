@@ -26,7 +26,10 @@ def summarize(result: dict | None, error: str) -> tuple[dict, str]:
         return ZERO_SCORES, error
 
     scientific, evidence = result["scientific"], result["evidence"]
-    scores = {"scientific": scientific["score"], "evidence": evidence["score"], "task_pass": int(result["task_pass"])}
+    # completeness counts every requested value the run produced, right or wrong
+    completeness = round(len(submitted_values(result)) / scientific["total"], 4)
+    scores = {"scientific": scientific["score"], "completeness": completeness, "evidence": evidence["score"],
+              "task_pass": int(result["task_pass"])}
     explanation = (f"{scientific['matched']} of {scientific['total']} values within tolerance, "
                    f"{evidence['present']} of {evidence['required']} artifact groups")
     return scores, explanation
